@@ -81,7 +81,7 @@ export function AuthPage({ onAuthenticated }: AuthPageProps) {
             </div>
           </div>
 
-          <p className="text-sm text-slate-500">API: {import.meta.env.VITE_API_URL ?? "http://localhost:5000/api"}</p>
+          {/* <p className="text-sm text-slate-500">API: {import.meta.env.VITE_API_URL ?? "http://localhost:5000/api"}</p> */}
         </section>
 
         <section className="flex items-center bg-white px-6 py-8 text-slate-950 sm:px-10 lg:px-12">
