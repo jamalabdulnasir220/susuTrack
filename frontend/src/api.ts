@@ -18,7 +18,7 @@ const tokenKey = "susutrack_token";
 const userKey = "susutrack_user";
 
 export const api = axios.create({
-  baseURL: import.meta.env.VITE_API_URL ?? "http://localhost:5000/api",
+  baseURL: location.hostname !== "localhost" ? import.meta.env.VITE_API_URL : "http://localhost:5000/api",
 });
 
 export const setStoredSession = (token: string, user: User) => {
