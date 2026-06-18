@@ -5,11 +5,11 @@ export function DataList({ children, emptyLabel }: { children: ReactNode[] | Rea
 
   if (childArray.length === 0 || childArray.every((child) => child === null || child === undefined)) {
     return (
-      <div className="mt-3 rounded-lg border border-dashed border-slate-300 py-8 text-center text-sm text-slate-500">
+      <div className="mt-3 rounded-lg border border-dashed border-slate-300 bg-slate-50/70 py-8 text-center text-sm text-slate-500">
         {emptyLabel}
       </div>
     );
   }
 
-  return <div className="mt-3 divide-y divide-slate-200 rounded-lg border border-slate-200">{children}</div>;
+  return <div className="mt-3 overflow-hidden rounded-lg border border-slate-200 bg-white shadow-sm">{children}</div>;
 }

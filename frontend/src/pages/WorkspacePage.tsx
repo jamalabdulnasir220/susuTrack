@@ -9,6 +9,7 @@ import {
   LayoutDashboard,
   LogOut,
   Menu,
+  Plus,
   RefreshCw,
   Users,
   X,
@@ -313,7 +314,7 @@ export function WorkspacePage({ user, onLogout }: WorkspacePageProps) {
                   <ListRow
                     key={group._id}
                     title={group.name}
-                    subtitle={`${group.contributionFrequency} contributions · ${group.collectionFrequency} collections`}
+                    subtitle={`${group.contributionFrequency} contributions / ${group.collectionFrequency} collections`}
                   >
                     <span className="font-medium">{currency.format(group.contributionAmount)}</span>
                     <button
@@ -451,7 +452,7 @@ export function WorkspacePage({ user, onLogout }: WorkspacePageProps) {
                   <ListRow
                     key={collection._id}
                     title={getMemberName(collection.memberId)}
-                    subtitle={`${collection.month}/${collection.year} · ${new Date(collection.collectedAt).toLocaleDateString()}`}
+                    subtitle={`${collection.month}/${collection.year} / ${new Date(collection.collectedAt).toLocaleDateString()}`}
                   >
                     <span className="font-medium">{currency.format(collection.amountCollected)}</span>
                   </ListRow>
@@ -464,7 +465,26 @@ export function WorkspacePage({ user, onLogout }: WorkspacePageProps) {
     }
 
     return (
-      <PageSection title="Dashboard" eyebrow={selectedGroup?.name ?? "Overview"}>
+      <PageSection
+        title="Dashboard"
+        eyebrow={selectedGroup?.name ?? "Overview"}
+        action={(
+          <div className="flex flex-wrap gap-2">
+            <button className="button-secondary" type="button" onClick={() => selectPage("groups")}>
+              <Plus size={16} />
+              Group
+            </button>
+            <button className="button-secondary" type="button" onClick={() => selectPage("payments")}>
+              <CreditCard size={16} />
+              Payment
+            </button>
+            <button className="button-secondary" type="button" onClick={() => selectPage("history")}>
+              <History size={16} />
+              History
+            </button>
+          </div>
+        )}
+      >
         <WorkspaceHeader
           group={selectedGroup}
           loading={loading}
@@ -504,17 +524,20 @@ export function WorkspacePage({ user, onLogout }: WorkspacePageProps) {
   };
 
   return (
-    <main className="min-h-screen bg-slate-100 text-slate-950">
+    <main className="min-h-screen bg-[#f6f8fb] text-slate-950">
       <TopNav
         activePage={activePage}
+        groups={groups}
         navItems={navItems}
+        selectedGroupId={selectedGroupId}
         user={user}
         onLogout={onLogout}
         onMenu={() => setSidebarOpen(true)}
         onNavigate={selectPage}
+        onSelectGroup={(groupId) => selectGroup(groupId, activePage)}
       />
 
-      <div className="mx-auto grid max-w-7xl grid-cols-1 gap-4 px-4 py-4 sm:px-6 lg:grid-cols-[280px_1fr]">
+      <div className="mx-auto grid max-w-7xl grid-cols-1 gap-5 px-4 py-5 sm:px-6 lg:grid-cols-[292px_1fr]">
         <Sidebar
           activePage={activePage}
           groups={groups}
@@ -537,27 +560,33 @@ export function WorkspacePage({ user, onLogout }: WorkspacePageProps) {
 
 function TopNav({
   activePage,
+  groups,
   navItems,
+  selectedGroupId,
   user,
   onLogout,
   onMenu,
   onNavigate,
+  onSelectGroup,
 }: {
   activePage: PageKey;
+  groups: Group[];
   navItems: NavItem[];
+  selectedGroupId: string;
   user: User;
   onLogout: () => void;
   onMenu: () => void;
   onNavigate: (page: PageKey) => void;
+  onSelectGroup: (groupId: string) => void;
 }) {
   return (
-    <header className="sticky top-0 z-30 border-b border-slate-200 bg-white">
+    <header className="sticky top-0 z-30 border-b border-slate-200 bg-white/95 backdrop-blur">
       <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-3 sm:px-6">
         <div className="flex min-w-0 items-center gap-3">
           <button className="icon-button lg:hidden" type="button" onClick={onMenu} aria-label="Open menu" title="Open menu">
             <Menu size={18} />
           </button>
-          <div className="grid size-10 place-items-center rounded-lg bg-slate-950 text-emerald-300">
+          <div className="grid size-10 place-items-center rounded-lg bg-emerald-600 text-white shadow-sm">
             <CircleDollarSign size={22} />
           </div>
           <div className="min-w-0">
@@ -572,8 +601,8 @@ function TopNav({
               key={item.key}
               className={`inline-flex h-10 items-center gap-2 rounded-md px-3 text-sm font-semibold transition ${
                 activePage === item.key
-                  ? "bg-slate-950 text-white"
-                  : "text-slate-600 hover:bg-slate-100 hover:text-slate-950"
+                  ? "bg-emerald-600 text-white shadow-sm"
+                  : "text-slate-600 hover:bg-emerald-50 hover:text-slate-950"
               }`}
               type="button"
               onClick={() => onNavigate(item.key)}
@@ -584,9 +613,23 @@ function TopNav({
           ))}
         </nav>
 
-        <button className="icon-button" type="button" onClick={onLogout} aria-label="Logout" title="Logout">
-          <LogOut size={18} />
-        </button>
+        <div className="flex items-center gap-2">
+          <select
+            className="input hidden w-44 md:block"
+            value={selectedGroupId}
+            onChange={(event) => onSelectGroup(event.target.value)}
+            disabled={groups.length === 0}
+            aria-label="Select group"
+          >
+            <option value="">No group</option>
+            {groups.map((group) => (
+              <option key={group._id} value={group._id}>{group.name}</option>
+            ))}
+          </select>
+          <button className="icon-button" type="button" onClick={onLogout} aria-label="Logout" title="Logout">
+            <LogOut size={18} />
+          </button>
+        </div>
       </div>
     </header>
   );
@@ -622,7 +665,7 @@ function Sidebar({
         />
       )}
       <aside
-        className={`fixed inset-y-0 left-0 z-50 w-72 overflow-y-auto border-r border-slate-200 bg-white p-4 transition-transform lg:sticky lg:top-[73px] lg:z-0 lg:h-[calc(100vh-89px)] lg:translate-x-0 lg:rounded-lg lg:border ${
+        className={`fixed inset-y-0 left-0 z-50 w-72 overflow-y-auto border-r border-slate-200 bg-white p-4 shadow-xl transition-transform lg:sticky lg:top-[77px] lg:z-0 lg:h-[calc(100vh-97px)] lg:w-auto lg:translate-x-0 lg:rounded-lg lg:border lg:shadow-sm lg:ring-1 lg:ring-slate-100 ${
           open ? "translate-x-0" : "-translate-x-full"
         }`}
       >
@@ -639,8 +682,8 @@ function Sidebar({
               key={item.key}
               className={`flex h-10 w-full items-center gap-3 rounded-md px-3 text-left text-sm font-semibold transition ${
                 activePage === item.key
-                  ? "bg-slate-950 text-white"
-                  : "text-slate-600 hover:bg-slate-100 hover:text-slate-950"
+                  ? "bg-emerald-50 text-emerald-800 ring-1 ring-emerald-100"
+                  : "text-slate-600 hover:bg-slate-50 hover:text-slate-950"
               }`}
               type="button"
               onClick={() => onNavigate(item.key)}
@@ -710,10 +753,10 @@ function PageSection({
 
 function MiniMetric({ icon, label, value }: { icon: ReactNode; label: string; value: string }) {
   return (
-    <div className="rounded-lg border border-slate-200 bg-white p-4 shadow-sm">
+    <div className="rounded-lg border border-slate-200 bg-white p-4 shadow-sm ring-1 ring-slate-100">
       <div className="flex items-center justify-between gap-4">
-        <p className="text-sm text-slate-500">{label}</p>
-        <span className="text-slate-400">{icon}</span>
+        <p className="text-sm font-medium text-slate-500">{label}</p>
+        <span className="grid size-9 place-items-center rounded-md bg-cyan-50 text-cyan-700 ring-1 ring-cyan-100">{icon}</span>
       </div>
       <p className="mt-2 truncate text-xl font-semibold capitalize">{value}</p>
     </div>

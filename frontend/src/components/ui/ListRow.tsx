@@ -10,7 +10,7 @@ export function ListRow({
   children: ReactNode;
 }) {
   return (
-    <div className="flex min-h-14 items-center justify-between gap-3 px-3 py-2">
+    <div className="flex min-h-16 items-center justify-between gap-3 border-b border-slate-100 px-3 py-3 last:border-b-0 hover:bg-slate-50/80">
       <div className="min-w-0">
         <p className="truncate font-medium">{title}</p>
         <p className="truncate text-sm text-slate-500">{subtitle}</p>
